@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediBridge AI | Analytics</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0f5f9;
+  color: #142c42;
+}
+header {
+  background: #102b46;
+  color: white;
+  padding: 30px;
+}
+main { max-width: 1200px; margin: auto; padding: 24px; }
+button {
+  background: #087f8c;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 8px;
+  margin: 5px;
+  cursor: pointer;
+}
+section {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  margin-top: 20px;
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+td, th {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+th { background: #e0f2f1; }
+input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  width: 100%;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+
+<header>
+<h1>MediBridge AI</h1>
+<p>Machine Learning Based Emergency Risk Prediction
+and Hospital Coordination System</p>
+</header>
+
+<main>
+<h2>Machine Learning Analytics Dashboard</h2>
+<p>Academic prototype | Synthetic Haryana accident data</p>
+
+<button onclick="load('regression_results.csv','Regression Performance')">
+Regression
+</button>
+
+<button onclick="load('regression_predictions.csv','2025 Regression Predictions')">
+Accident Predictions
+</button>
+
+<button onclick="load('district_clusters.csv','District Clustering')">
+K-Means Clustering
+</button>
+
+<button onclick="load('cluster_summary.csv','Cluster Summary')">
+Cluster Summary
+</button>
+
+<button onclick="load('kmeans_results.csv','K-Means Evaluation')">
+K-Means Evaluation
+</button>
+
+<button onclick="load('pca_variance.csv','PCA Explained Variance')">
+PCA Analysis
+</button>
+
+<button onclick="load('pca_data.csv','PCA Transformed Data')">
+PCA Data
+</button>
+
+<button onclick="load('2025_predictions.csv','Classification Results')">
+Classification
+</button>
+
+<section>
+<h2 id="heading">Regression Performance</h2>
+
+<input id="search" placeholder="Search records..."
+oninput="render()">
+
+<div id="output">Loading results...</div>
+</section>
+
+<p>
+Results are exported from the project notebook.
+These are recorded experimental results, not live
+emergency forecasts or hospital dispatch recommendations.
+</p>
+</main>
+
+<script>
+let rows = [];
+
+function load(file, title) {
+  document.getElementById("heading").textContent = title;
+  document.getElementById("search").value = "";
+  document.getElementById("output").textContent = "Loading...";
+
+  Papa.parse("/analytics-data/" + file, {
+    download: true,
+    skipEmptyLines: true,
+    complete: function(result) {
+      rows = result.data;
+      render();
+    },
+    error: function() {
+      document.getElementById("output").textContent =
+        "Unable to load data.";
+    }
+  });
+}
+
+function render() {
+  const output = document.getElementById("output");
+  output.replaceChildren();
+  if (!rows.length) return;
+
+  const query = document.getElementById("search")
+    .value.toLowerCase();
+
+  const table = document.createElement("table");
+
+  const selected = [
+    rows[0],
+    ...rows.slice(1).filter(row =>
+      row.join(" ").toLowerCase().includes(query))
+  ];
+
+  selected.forEach((row, i) => {
+    const tr = document.createElement("tr");
+    row.forEach(value => {
+      const cell = document.createElement(i === 0 ? "th" : "td");
+      cell.textContent = value;
+      tr.appendChild(cell);
+    });
+    table.appendChild(tr);
+  });
+
+  output.appendChild(table);
+}
+
+load("regression_results.csv", "Regression Performance");
+</script>
+</body>
+</html>
