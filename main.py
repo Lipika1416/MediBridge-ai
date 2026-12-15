@@ -1,3 +1,4 @@
+from fastapi.responses import FileResponse
 import os
 from pathlib import Path
 from typing import Optional
