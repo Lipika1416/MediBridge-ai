@@ -148,3 +148,35 @@ def predict_from_features(request: FeaturePredictionRequest):
         "input_features": values,
         "note": "Prediction uses the five feature values supplied in this request.",
     }
+    from fastapi.responses import FileResponse
+
+@app.get("/analytics")
+def analytics_dashboard():
+    return FileResponse(
+        BASE_DIR / "analytics.html",
+        media_type="text/html"
+    )
+
+
+@app.get("/analytics-data/{filename}")
+def analytics_data(filename: str):
+    allowed_files = {
+        "regression_results.csv",
+        "regression_predictions.csv",
+        "district_clusters.csv",
+        "cluster_summary.csv",
+        "kmeans_results.csv",
+        "pca_variance.csv",
+        "pca_data.csv",
+        "2025_predictions.csv"
+    }
+
+    if filename not in allowed_files:
+        raise HTTPException(status_code=404, detail="File not found")
+
+    path = BASE_DIR / filename
+
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Data unavailable")
+
+    return FileResponse(path, media_type="text/csv")
